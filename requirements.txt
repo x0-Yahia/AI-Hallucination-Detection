@@ -1,0 +1,12 @@
+datasets
+pandas
+numpy
+scikit-learn
+matplotlib
+gradio
+google-genai
+beautifulsoup4
+scipy
+requests
+tqdm
+pydantic
