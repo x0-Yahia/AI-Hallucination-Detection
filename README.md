@@ -1,15 +1,87 @@
 # Evidence-Based AI Verification Layer
-### Detecting potentially unsupported AI-generated answers through evidence-based verification
+### A Two-Part Approach to Detecting AI Hallucinations Through Evidence-Based Verification
 
-An individual AI/software research project exploring how AI-generated answers can be checked against available evidence. The repository contains an offline V2 verification pipeline and a separate online evidence-verification extension.
+An AI research and software project designed to evaluate AI-generated answers by comparing their claims with supporting evidence. The project combines an offline verification pipeline with an online evidence-retrieval extension.
 
-> **Important:** A verification result is an evidence assessment, not a guarantee that an answer is true. Users should inspect the cited sources, dates, and context before relying on a result.
+## Overview
 
-## Project overview
+Large Language Models (LLMs) can generate fluent and confident responses that may contain inaccurate or unsupported information, commonly known as **AI hallucinations**.
 
-Large Language Models can produce answers that sound convincing while containing incorrect or unsupported claims. This project investigates a lightweight verification approach that compares answer text with reference context, then explores an online extension that retrieves web evidence and evaluates individual claims.
+The Evidence-Based AI Verification Layer explores a practical approach to identifying potentially unsupported answers. It evaluates the relationship between generated answers and available evidence, and provides an online workflow for retrieving sources and assessing individual claims.
 
-## Repository contents
+## Project Components
+
+### 1. Offline Verification – V2
+
+The offline pipeline implements the project's V2 verification approach and supports dataset-based evaluation, threshold-based classification, and error analysis.
+
+**Notebook:** [`Pipeline_V2_HaluEval.ipynb`](notebooks/Pipeline_V2_HaluEval.ipynb)
+
+### 2. Online Evidence Verification
+
+The online extension adds a source-retrieval and claim-assessment workflow through an interactive Gradio interface.
+
+**Main components:**
+- **Gemini API:** AI answer generation and evidence reasoning.
+- **Groq API:** Alternative AI provider and fallback option.
+- **Tavily Search API:** Web search and evidence retrieval.
+- **Claim decomposition:** Breaks an answer into individual claims for assessment.
+- **Source management:** Supports curated sources and user-added domains.
+- **Provider selection:** Allows users to configure the preferred AI provider and fallback.
+- **Interactive interface:** Enables users to submit questions and review verification results.
+
+**Notebook:** [`V2_Online_Evidence_Verification.ipynb`](notebooks/V2_Online_Evidence_Verification.ipynb)
+
+The online extension is maintained separately from the offline V2 notebook.
+
+## Experimental Evaluation
+
+The project explored multiple approaches for detecting potentially hallucinated answers. The comparison below reproduces the accuracy values shown in the project's experimental comparison graphic.
+
+| Approach | Accuracy |
+|---|---:|
+| V1 – Lexical Similarity | 84.5% |
+| Normalized Lexical (V2) | **92.0%** |
+| NLI Balance | 78.0% |
+| TF-IDF | 49.0% |
+| EWCV | 21.0% |
+
+The Normalized Lexical V2 approach achieved the highest reported accuracy among the compared methods in this experiment.
+
+![Experimental comparison of verification approaches](results/experimental_comparison.png)
+
+## Project Poster
+
+![Evidence-Based AI Verification Layer project poster](docs/project_poster.png)
+
+## Online Interface
+
+### Question Verification
+Users can enter a question and start the analysis process through the Gradio interface.
+
+![Question input interface](docs/screenshots/question_input_interface.png)
+
+### AI Provider Configuration
+The interface allows users to select the primary AI provider and the fallback provider.
+
+![AI provider settings](docs/screenshots/api_provider_settings.png)
+
+### Source Management
+Users can manage sources and configure domains used during evidence retrieval.
+
+![Source management interface](docs/screenshots/source_manager_add_source.png)
+
+### Verification Output
+The interface presents the generated answer and the overall evidence assessment.
+
+![Verification result example](docs/screenshots/verification_result_example.png)
+
+### Provider and Evidence Status
+The interface also displays provider attempts and evidence assessment information.
+
+![Provider attempts and evidence status](docs/screenshots/provider_attempts_and_evidence_status.png)
+
+## Repository Structure
 
 ```text
 AI-Hallucination-Detection/
@@ -33,101 +105,62 @@ AI-Hallucination-Detection/
 └── .gitignore
 ```
 
-## System versions
+## Getting Started
 
-### 1. Offline V2
+### Requirements
 
-The offline notebook contains the baseline verification workflow, dataset evaluation, error analysis, threshold-based classification, and manual testing utilities.
+Python 3.10 or later is recommended.
 
-Notebook: [`Pipeline_V2_HaluEval.ipynb`](notebooks/Pipeline_V2_HaluEval.ipynb)
-
-### 2. Online Evidence Verification
-
-The online notebook adds a separate evidence-retrieval and claim-assessment layer. Its documented components include:
-
-- Gemini and Groq as configurable AI providers, with provider fallback.
-- Tavily as a separate web-search API.
-- Claim decomposition and claim-level evidence assessment.
-- Source management, including curated and user-added domains.
-- Source relevance, independence, and reliability checks.
-- A Gradio interface for entering questions and reviewing results.
-
-The online extension is kept in a separate notebook so that the original offline V2 implementation remains available independently.
-
-Notebook: [`V2_Online_Evidence_Verification.ipynb`](notebooks/V2_Online_Evidence_Verification.ipynb)
-
-## Experimental comparison
-
-The supplied comparison graphic reports the following accuracy values for the compared approaches:
-
-| Approach | Reported accuracy |
-|---|---:|
-| V1 – Lexical Similarity | 84.5% |
-| Normalized Lexical (V2) | 92.0% |
-| NLI Balance | 78.0% |
-| TF-IDF | 49.0% |
-| EWCV | 21.0% |
-
-These values are reproduced from the project's comparison graphic. Refer to the corresponding notebook and its evaluation setup when interpreting or reproducing the results. Results from different datasets, splits, thresholds, or diagnostic runs should not be treated as directly interchangeable.
-
-![Experimental comparison](results/experimental_comparison.png)
-
-## Project poster
-
-![Evidence-Based AI Verification poster](docs/project_poster.png)
-
-## Online interface screenshots
-
-### Question input
-![Question input interface](docs/screenshots/question_input_interface.png)
-
-### API provider configuration
-![API provider settings](docs/screenshots/api_provider_settings.png)
-
-### Source management
-![Source manager](docs/screenshots/source_manager_add_source.png)
-
-### Verification result
-![Verification result example](docs/screenshots/verification_result_example.png)
-
-## Setup
-
-Python 3.10+ is recommended.
+### Installation
 
 ```bash
-git clone <YOUR-GITHUB-REPOSITORY-URL>
+git clone <YOUR-REPOSITORY-URL>
 cd AI-Hallucination-Detection
 pip install -r requirements.txt
 ```
 
-Open either notebook in Google Colab or Jupyter Notebook and run its cells in order. The online notebook may require API credentials for the selected services.
+### Running the Notebooks
 
-## API keys and security
+Open the desired notebook in Google Colab or Jupyter Notebook and run its cells in order.
 
-- Do not commit API keys, tokens, passwords, or private credentials.
-- Enter credentials only through the notebook's intended runtime input/configuration interface.
-- Never place real credentials in screenshots, notebook outputs, or source files.
-- Review the repository history before making it public. Removing a key from the latest file does not remove it from previous Git commits; revoke and replace any key that was exposed.
+- For the offline verification pipeline, open `notebooks/Pipeline_V2_HaluEval.ipynb`.
+- For online evidence verification, open `notebooks/V2_Online_Evidence_Verification.ipynb`.
 
-## Limitations
+The online workflow uses API credentials for the selected AI provider and Tavily Search API. Configure your own credentials in the notebook's intended input fields before running the online workflow.
 
-- The offline lexical approach depends on the quality and coverage of the reference context.
-- Lexical overlap is not the same as semantic entailment and can miss paraphrases or subtle contradictions.
-- Online verification depends on search coverage, source availability, source quality, and the correctness of claim decomposition.
-- A domain appearing in a curated-source list is not, by itself, proof that every page on that domain is reliable.
-- The system should be treated as a decision-support tool, not an authoritative fact-checking guarantee.
+## Evaluation Metrics
+
+The project uses quantitative evaluation to study classification performance. Relevant metrics include:
+
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+- Confusion Matrix
+- ROC-AUC
+- PR-AUC
 
 ## Technologies
 
-Python, Jupyter Notebook, Google Colab, Pandas, NumPy, scikit-learn, Matplotlib, Gradio, Gemini API, Groq API, Tavily Search API, and HaluEval.
+**Programming and analysis:** Python, Pandas, NumPy, scikit-learn, Matplotlib
+
+**AI and evidence retrieval:** Gemini API, Groq API, Tavily Search API
+
+**Interface and experimentation:** Gradio, Jupyter Notebook, Google Colab
+
+**Dataset:** HaluEval
+
+## Research Scope
+
+The project focuses on evidence-based assessment of AI-generated answers. Its performance depends on the available context, evidence coverage, source quality, and the verification method used. The system is intended to support the review of AI-generated information by making evidence and assessment results easier to inspect.
 
 ## Author
 
 **Yehia Mohamed Yehia**  
 AI & Data Science Student | Software Developer
 
-Developed as an individual science and engineering research project for ISEF.
+An individual science and engineering research project developed for ISEF.
 
 ---
 
-*Building trust in AI through evidence, not assumptions.*
+*Building more reliable AI systems through evidence-based verification.*
